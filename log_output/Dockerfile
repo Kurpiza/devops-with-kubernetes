@@ -2,6 +2,6 @@ FROM node:24-alpine
 
 WORKDIR /app
 
-COPY index.js .
+COPY writer.js reader.js ./
 
-CMD ["node", "index.js"]
+CMD ["node", "reader.js"]
