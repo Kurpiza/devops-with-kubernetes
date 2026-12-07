@@ -22,3 +22,12 @@ kubectl logs -f deployment/log-output
 Open http://localhost:8081 in a browser.
 
 The application is exposed using an Ingress and a ClusterIP Service.
+
+## Shared Ingress
+
+The Ingress is shared with the Ping pong application.
+
+- Log output: http://localhost:8081/
+- Ping pong: http://localhost:8081/pingpong
+
+Deploy the Ping pong application according to its README.
