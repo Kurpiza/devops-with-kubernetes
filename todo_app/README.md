@@ -97,3 +97,19 @@ kubectl get ingress -n project
 
 Images are stored in a PersistentVolume.
 Todos are stored in PostgreSQL and persist after restarts.
+## Automatic Wikipedia todos
+
+The todo_cronjob application creates a new todo
+every hour using a random Wikipedia article.
+
+Deploy it according to the todo_cronjob README.
+
+Additional ConfigMap variable:
+
+- WIKIPEDIA_URL
+
+Check the CronJob:
+
+```bash
+kubectl get cronjobs -n project
+```
