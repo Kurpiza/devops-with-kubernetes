@@ -8,27 +8,26 @@ The application consists of two containers in a single pod.
   Ping pong counter through HTTP.
 
 The containers share an emptyDir volume.
-The Ping pong counter is read from a PersistentVolume.
 
-## Configure storage
-
-Run from the repository root:
-
-```bash
-docker exec k3d-k3s-default-agent-0 mkdir -p /tmp/kube
-kubectl apply -f storage
-```
+The Ping pong counter is retrieved through HTTP
+instead of a shared PersistentVolume.
 
 ## Build and deploy
 
-Run from the log_output directory:
-
 ```bash
-docker build -t log-output:1.11 .
-k3d image import log-output:1.11
+docker build -t log-output:2.1 .
+k3d image import log-output:2.1
 kubectl delete ingress todo-app-ingress --ignore-not-found
 kubectl apply -f manifests
 ```
+
+Deploy Ping pong according to its README.
+
+## Internal communication
+
+The reader retrieves the counter from:
+
+http://ping-pong-svc:2345/count
 
 ## View logs
 
@@ -41,8 +40,3 @@ kubectl logs deployment/log-output -c reader
 
 - Log output: http://localhost:8081/
 - Ping pong: http://localhost:8081/pingpong
-
-Deploy Ping pong according to its README.
-
-Both applications share persistent storage
-using a PersistentVolumeClaim.

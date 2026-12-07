@@ -16,13 +16,9 @@ spec:
         - name: shared-status
           emptyDir: {}
 
-        - name: shared-data
-          persistentVolumeClaim:
-            claimName: shared-pvc
-
       containers:
         - name: writer
-          image: log-output:1.11
+          image: log-output:2.1
           imagePullPolicy: IfNotPresent
           command: ["node", "writer.js"]
           volumeMounts:
@@ -30,7 +26,7 @@ spec:
               mountPath: /shared
 
         - name: reader
-          image: log-output:1.11
+          image: log-output:2.1
           imagePullPolicy: IfNotPresent
           command: ["node", "reader.js"]
           ports:
@@ -38,7 +34,3 @@ spec:
           volumeMounts:
             - name: shared-status
               mountPath: /shared
-
-            - name: shared-data
-              mountPath: /data
-              readOnly: true

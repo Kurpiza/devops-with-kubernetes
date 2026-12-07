@@ -3,15 +3,20 @@ const fs = require('node:fs')
 
 const PORT = Number(process.env.PORT || 3000)
 
-const server = http.createServer((request, response) => {
+const server = http.createServer(async (request, response) => {
   try {
     const status = fs.readFileSync('/shared/status.txt', 'utf8')
 
-    let counter = '0'
+    const result = await fetch(
+      'http://ping-pong-svc:2345/count',
+      { signal: AbortSignal.timeout(5000) }
+    )
 
-    if (fs.existsSync('/data/counter.txt')) {
-      counter = fs.readFileSync('/data/counter.txt', 'utf8')
+    if (!result.ok) {
+      throw new Error('Ping pong request failed')
     }
+
+    const counter = await result.text()
 
     response.writeHead(200, {
       'Content-Type': 'text/plain'
@@ -19,8 +24,10 @@ const server = http.createServer((request, response) => {
 
     response.end(`${status}\nPing / Pongs: ${counter}`)
   } catch (error) {
+    console.error(error)
+
     response.writeHead(503)
-    response.end('Waiting for status')
+    response.end('Service unavailable')
   }
 })
 
