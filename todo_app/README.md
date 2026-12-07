@@ -8,12 +8,18 @@ A simple HTTP server with a configurable PORT.
 node index.js
 ```
 
+## Create the Kubernetes cluster
+
+```bash
+k3d cluster create --port 8082:30080@agent:0 -p 8081:80@loadbalancer --agents 2
+```
+
 ## Build and deploy
 
 ```bash
 docker build -t todo-app:1.2 .
 k3d image import todo-app:1.2
-kubectl apply -f manifests/deployment.yaml
+kubectl apply -f manifests
 ```
 
 ## View logs
@@ -24,8 +30,6 @@ kubectl logs deployment/todo-app
 
 ## Access the application
 
-```bash
-kubectl port-forward deployment/todo-app 3003:3000
-```
+Open http://localhost:8082 in a browser.
 
-Open http://localhost:3003 in a browser.
+The application is exposed using a NodePort Service.
