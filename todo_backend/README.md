@@ -2,6 +2,7 @@
 
 An HTTP API for managing todos.
 
+The application runs in the project namespace.
 Todos are stored in memory.
 
 ## Endpoints
@@ -10,6 +11,14 @@ Todos are stored in memory.
 - POST /todos - creates a new todo.
 
 Todos must contain between 1 and 140 characters.
+
+## Create namespace
+
+Run from the repository root:
+
+```bash
+kubectl apply -f namespaces/project.yaml
+```
 
 ## Build and deploy
 
@@ -28,7 +37,7 @@ http://todo-backend-svc:2345/todos
 ## View logs
 
 ```bash
-kubectl logs deployment/todo-backend
+kubectl logs deployment/todo-backend -n project
 ```
 
 Todos reset when the backend container restarts.

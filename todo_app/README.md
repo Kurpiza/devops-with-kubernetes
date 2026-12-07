@@ -2,6 +2,8 @@
 
 A simple server-side rendered Todo application.
 
+The application runs in the project namespace.
+
 ## Features
 
 - Random image from Lorem Picsum
@@ -17,6 +19,14 @@ If the cluster does not already exist:
 
 ```bash
 k3d cluster create --port 8082:30080@agent:0 -p 8081:80@loadbalancer --agents 2
+```
+
+## Create namespace
+
+Run from the repository root:
+
+```bash
+kubectl apply -f namespaces/project.yaml
 ```
 
 ## Configure storage
@@ -40,7 +50,7 @@ Run from the todo_app directory:
 ```bash
 docker build -t todo-app:2.2 .
 k3d image import todo-app:2.2
-kubectl delete ingress log-output-ingress --ignore-not-found
+kubectl delete ingress log-output-ingress -n exercises --ignore-not-found
 kubectl apply -f manifests
 ```
 
@@ -51,8 +61,17 @@ http://localhost:8081
 ## View logs
 
 ```bash
-kubectl logs deployment/todo-app
-kubectl logs deployment/todo-backend
+kubectl logs deployment/todo-app -n project
+kubectl logs deployment/todo-backend -n project
+```
+
+## Check resources
+
+```bash
+kubectl get all -n project
+kubectl get pvc -n project
+kubectl get pv
+kubectl get ingress -n project
 ```
 
 Images are stored in a PersistentVolume.
