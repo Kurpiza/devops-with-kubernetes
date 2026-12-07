@@ -13,7 +13,7 @@ node index.js
 ```bash
 docker build -t todo-app:1.2 .
 k3d image import todo-app:1.2
-kubectl create deployment todo-app --image=todo-app:1.2
+kubectl apply -f manifests/deployment.yaml
 ```
 
 ## View logs
