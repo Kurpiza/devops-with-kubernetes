@@ -1,10 +1,17 @@
 # Todo app
 
-A simple web application displaying a random image
-from Lorem Picsum.
+A simple Todo web application.
 
-The image is cached for 10 minutes and stored
-in a PersistentVolume.
+## Features
+
+- Random image from Lorem Picsum
+- Image cached for 10 minutes
+- Persistent image storage
+- Todo input with a 140-character limit
+- Send button
+- Hardcoded list of todos
+
+The Send button does not submit todos yet.
 
 ## Create the Kubernetes cluster
 
@@ -27,8 +34,8 @@ kubectl apply -f storage/todo-pvc.yaml
 Run from the todo_app directory:
 
 ```bash
-docker build -t todo-app:1.12 .
-k3d image import todo-app:1.12
+docker build -t todo-app:1.13 .
+k3d image import todo-app:1.13
 kubectl delete ingress log-output-ingress --ignore-not-found
 kubectl apply -f manifests
 ```
@@ -46,18 +53,8 @@ kubectl logs deployment/todo-app
 ## Test persistence
 
 ```bash
-kubectl exec deployment/todo-app -- sha256sum /data/image.jpg
 kubectl delete pod -l app=todo-app
 kubectl wait --for=condition=Ready pod -l app=todo-app --timeout=120s
-kubectl exec deployment/todo-app -- sha256sum /data/image.jpg
 ```
 
-The image survives pod deletion.
-
-## Test cache expiration
-
-```bash
-kubectl exec deployment/todo-app -- touch -t 200001010000 /data/image.jpg
-```
-
-Refresh the browser to download a new image.
+The cached image survives pod deletion.

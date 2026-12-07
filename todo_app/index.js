@@ -82,8 +82,26 @@ const server = http.createServer(async (request, response) => {
         </head>
         <body>
           <h1>Todo app</h1>
+
           <img src="/image" width="400" alt="Random image">
-          <p>Moi!</p>
+
+          <h2>Lisää tehtävä</h2>
+
+          <input
+            type="text"
+            maxlength="140"
+            placeholder="Kirjoita tehtävä"
+          >
+
+          <button type="button">Lähetä</button>
+
+          <h2>Tehtävät</h2>
+
+          <ul>
+            <li>Opiskele Kubernetesia</li>
+            <li>Tee ruokaa</li>
+            <li>Käy kaupassa</li>
+          </ul>
         </body>
       </html>
     `)
