@@ -30,3 +30,4 @@
 - [2.4 Todo backend](https://github.com/Kurpiza/devops-with-kubernetes/tree/2.4/todo_backend)
 - [2.4 Namespace](https://github.com/Kurpiza/devops-with-kubernetes/tree/2.4/namespaces)
 - [2.4 Storage](https://github.com/Kurpiza/devops-with-kubernetes/tree/2.4/storage)
+- [2.5 Log output](https://github.com/Kurpiza/devops-with-kubernetes/tree/2.5/log_output)

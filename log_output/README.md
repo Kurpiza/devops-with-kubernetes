@@ -11,6 +11,17 @@ The containers share an emptyDir volume.
 
 Both Log output and Ping pong run in the exercises namespace.
 
+## Configuration
+
+A ConfigMap provides:
+
+- MESSAGE environment variable
+- information.txt mounted as a read-only volume
+
+The configuration file is available at:
+
+/config/information.txt
+
 ## Create namespace
 
 Run from the repository root:
@@ -24,9 +35,10 @@ kubectl apply -f namespaces/exercises.yaml
 Run from the log_output directory:
 
 ```bash
-docker build -t log-output:2.1 .
-k3d image import log-output:2.1
-kubectl delete ingress todo-app-ingress -n default --ignore-not-found
+docker build -t log-output:2.5 .
+k3d image import log-output:2.5
+kubectl apply -f manifests/configmap.yaml
+kubectl delete ingress todo-app-ingress -n project --ignore-not-found
 kubectl apply -f manifests
 ```
 
@@ -43,14 +55,23 @@ kubectl logs deployment/log-output -n exercises -c writer
 kubectl logs deployment/log-output -n exercises -c reader
 ```
 
-## Check resources
+## Check configuration
 
 ```bash
-kubectl get all -n exercises
-kubectl get ingress -n exercises
+kubectl get configmap -n exercises
+kubectl describe configmap log-output-config -n exercises
 ```
 
 ## Access the applications
 
 - Log output: http://localhost:8081/
 - Ping pong: http://localhost:8081/pingpong
+
+## Example output
+
+```text
+file content: this text is from file
+env variable: MESSAGE=hello world
+2026-12-07T05:10:17.705Z: 8523ecb1-c716-4cb6-a044-b9e83bb98e43
+Ping / Pongs: 3
+```

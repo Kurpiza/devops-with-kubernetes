@@ -17,9 +17,16 @@ spec:
         - name: shared-status
           emptyDir: {}
 
+        - name: config-volume
+          configMap:
+            name: log-output-config
+            items:
+              - key: information.txt
+                path: information.txt
+
       containers:
         - name: writer
-          image: log-output:2.1
+          image: log-output:2.5
           imagePullPolicy: IfNotPresent
           command: ["node", "writer.js"]
           volumeMounts:
@@ -27,11 +34,24 @@ spec:
               mountPath: /shared
 
         - name: reader
-          image: log-output:2.1
+          image: log-output:2.5
           imagePullPolicy: IfNotPresent
           command: ["node", "reader.js"]
+
           ports:
             - containerPort: 3000
+
+          env:
+            - name: MESSAGE
+              valueFrom:
+                configMapKeyRef:
+                  name: log-output-config
+                  key: MESSAGE
+
           volumeMounts:
             - name: shared-status
               mountPath: /shared
+
+            - name: config-volume
+              mountPath: /config
+              readOnly: true
