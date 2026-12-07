@@ -21,3 +21,11 @@ kubectl apply -f manifests/deployment.yaml
 ```bash
 kubectl logs deployment/todo-app
 ```
+
+## Access the application
+
+```bash
+kubectl port-forward deployment/todo-app 3003:3000
+```
+
+Open http://localhost:3003 in a browser.
