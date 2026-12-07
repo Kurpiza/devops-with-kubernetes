@@ -1,6 +1,6 @@
 # Todo app
 
-A simple Todo web application.
+A simple server-side rendered Todo application.
 
 ## Features
 
@@ -8,12 +8,12 @@ A simple Todo web application.
 - Image cached for 10 minutes
 - Persistent image storage
 - Todo input with a 140-character limit
-- Send button
-- Hardcoded list of todos
-
-The Send button does not submit todos yet.
+- Creating and displaying todos
+- HTTP communication with the Todo backend
 
 ## Create the Kubernetes cluster
+
+If the cluster does not already exist:
 
 ```bash
 k3d cluster create --port 8082:30080@agent:0 -p 8081:80@loadbalancer --agents 2
@@ -29,13 +29,17 @@ kubectl apply -f storage/todo-pv.yaml
 kubectl apply -f storage/todo-pvc.yaml
 ```
 
+## Backend
+
+Deploy todo_backend according to its README.
+
 ## Build and deploy
 
 Run from the todo_app directory:
 
 ```bash
-docker build -t todo-app:1.13 .
-k3d image import todo-app:1.13
+docker build -t todo-app:2.2 .
+k3d image import todo-app:2.2
 kubectl delete ingress log-output-ingress --ignore-not-found
 kubectl apply -f manifests
 ```
@@ -48,13 +52,8 @@ http://localhost:8081
 
 ```bash
 kubectl logs deployment/todo-app
+kubectl logs deployment/todo-backend
 ```
 
-## Test persistence
-
-```bash
-kubectl delete pod -l app=todo-app
-kubectl wait --for=condition=Ready pod -l app=todo-app --timeout=120s
-```
-
-The cached image survives pod deletion.
+Images are stored in a PersistentVolume.
+Todos are stored in the backend memory.

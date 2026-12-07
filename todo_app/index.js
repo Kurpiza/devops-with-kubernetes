@@ -2,8 +2,11 @@ const http = require('node:http')
 const fs = require('node:fs')
 
 const PORT = Number(process.env.PORT || 3000)
+
 const IMAGE_PATH = '/data/image.jpg'
 const CACHE_TIME = 10 * 60 * 1000
+
+const BACKEND_URL = 'http://todo-backend-svc:2345'
 
 let downloading = null
 
@@ -48,8 +51,17 @@ const getImage = async () => {
   return fs.readFileSync(IMAGE_PATH)
 }
 
+const escapeHtml = (text) => {
+  return text
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;')
+}
+
 const server = http.createServer(async (request, response) => {
-  if (request.url === '/image') {
+  if (request.method === 'GET' && request.url === '/image') {
     try {
       const image = await getImage()
 
@@ -68,43 +80,105 @@ const server = http.createServer(async (request, response) => {
     return
   }
 
-  if (request.url === '/') {
-    response.writeHead(200, {
-      'Content-Type': 'text/html; charset=utf-8'
-    })
+  if (request.method === 'POST' && request.url === '/todos') {
+    try {
+      let body = ''
 
-    response.end(`
-      <!DOCTYPE html>
-      <html lang="fi">
-        <head>
-          <meta charset="UTF-8">
-          <title>Todo app</title>
-        </head>
-        <body>
-          <h1>Todo app</h1>
+      for await (const chunk of request) {
+        body += chunk
+      }
 
-          <img src="/image" width="400" alt="Random image">
+      const form = new URLSearchParams(body)
+      const todo = form.get('todo')
 
-          <h2>Lisää tehtävä</h2>
+      const result = await fetch(`${BACKEND_URL}/todos`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ todo }),
+        signal: AbortSignal.timeout(5000)
+      })
 
-          <input
-            type="text"
-            maxlength="140"
-            placeholder="Kirjoita tehtävä"
-          >
+      if (!result.ok) {
+        response.writeHead(result.status)
+        response.end('Todo creation failed')
+        return
+      }
 
-          <button type="button">Lähetä</button>
+      response.writeHead(303, {
+        Location: '/'
+      })
 
-          <h2>Tehtävät</h2>
+      response.end()
+    } catch (error) {
+      console.error(error)
+      response.writeHead(503)
+      response.end('Backend unavailable')
+    }
 
-          <ul>
-            <li>Opiskele Kubernetesia</li>
-            <li>Tee ruokaa</li>
-            <li>Käy kaupassa</li>
-          </ul>
-        </body>
-      </html>
-    `)
+    return
+  }
+
+  if (request.method === 'GET' && request.url === '/') {
+    try {
+      const result = await fetch(`${BACKEND_URL}/todos`, {
+        signal: AbortSignal.timeout(5000)
+      })
+
+      if (!result.ok) {
+        throw new Error('Backend request failed')
+      }
+
+      const todos = await result.json()
+
+      const todoList = todos
+        .map(todo => `<li>${escapeHtml(todo)}</li>`)
+        .join('')
+
+      response.writeHead(200, {
+        'Content-Type': 'text/html; charset=utf-8'
+      })
+
+      response.end(`
+        <!DOCTYPE html>
+        <html lang="fi">
+          <head>
+            <meta charset="UTF-8">
+            <title>Todo app</title>
+          </head>
+          <body>
+            <h1>Todo app</h1>
+
+            <img src="/image" width="400" alt="Random image">
+
+            <h2>Lisää tehtävä</h2>
+
+            <form action="/todos" method="POST">
+              <input
+                type="text"
+                name="todo"
+                maxlength="140"
+                placeholder="Kirjoita tehtävä"
+                required
+              >
+
+              <button type="submit">Lähetä</button>
+            </form>
+
+            <h2>Tehtävät</h2>
+
+            <ul>
+              ${todoList}
+            </ul>
+          </body>
+        </html>
+      `)
+    } catch (error) {
+      console.error(error)
+      response.writeHead(503)
+      response.end('Backend unavailable')
+    }
 
     return
   }
