@@ -19,15 +19,19 @@ spec:
         - name: image-storage
           persistentVolumeClaim:
             claimName: todo-pvc
+
       containers:
         - name: todo-app
-          image: todo-app:2.2
+          image: todo-app:2.6
           imagePullPolicy: IfNotPresent
-          env:
-            - name: PORT
-              value: "3000"
+
+          envFrom:
+            - configMapRef:
+                name: todo-config
+
           ports:
             - containerPort: 3000
+
           volumeMounts:
             - name: image-storage
               mountPath: /data

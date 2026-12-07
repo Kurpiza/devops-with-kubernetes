@@ -1,6 +1,7 @@
 const http = require('node:http')
 
-const PORT = Number(process.env.PORT || 3000)
+const PORT = Number(process.env.PORT)
+const MAX_TODO_LENGTH = Number(process.env.MAX_TODO_LENGTH)
 
 const todos = [
   'Opiskele Kubernetesia',
@@ -34,7 +35,7 @@ const server = http.createServer(async (request, response) => {
       if (
         typeof todo !== 'string' ||
         todo.trim().length === 0 ||
-        todo.length > 140
+        todo.length > MAX_TODO_LENGTH
       ) {
         response.writeHead(400)
         response.end(JSON.stringify({

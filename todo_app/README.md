@@ -1,17 +1,28 @@
 # Todo app
 
-A simple server-side rendered Todo application.
-
-The application runs in the project namespace.
+A simple server-side rendered Todo application running
+in the project namespace.
 
 ## Features
 
 - Random image from Lorem Picsum
 - Image cached for 10 minutes
 - Persistent image storage
-- Todo input with a 140-character limit
 - Creating and displaying todos
+- Configurable todo length limit
 - HTTP communication with the Todo backend
+
+## Configuration
+
+The todo-config ConfigMap provides environment variables:
+
+- PORT
+- BACKEND_URL
+- IMAGE_URL
+- IMAGE_PATH
+- CACHE_TIME
+- REQUEST_TIMEOUT
+- MAX_TODO_LENGTH
 
 ## Create the Kubernetes cluster
 
@@ -21,12 +32,13 @@ If the cluster does not already exist:
 k3d cluster create --port 8082:30080@agent:0 -p 8081:80@loadbalancer --agents 2
 ```
 
-## Create namespace
+## Create namespace and configuration
 
 Run from the repository root:
 
 ```bash
 kubectl apply -f namespaces/project.yaml
+kubectl apply -f todo_app/manifests/configmap.yaml
 ```
 
 ## Configure storage
@@ -48,8 +60,8 @@ Deploy todo_backend according to its README.
 Run from the todo_app directory:
 
 ```bash
-docker build -t todo-app:2.2 .
-k3d image import todo-app:2.2
+docker build -t todo-app:2.6 .
+k3d image import todo-app:2.6
 kubectl delete ingress log-output-ingress -n exercises --ignore-not-found
 kubectl apply -f manifests
 ```
@@ -69,10 +81,11 @@ kubectl logs deployment/todo-backend -n project
 
 ```bash
 kubectl get all -n project
+kubectl get configmap -n project
 kubectl get pvc -n project
 kubectl get pv
 kubectl get ingress -n project
 ```
 
 Images are stored in a PersistentVolume.
-Todos are stored in the backend memory.
+Todos are stored in backend memory.

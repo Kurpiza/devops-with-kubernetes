@@ -10,14 +10,21 @@ Todos are stored in memory.
 - GET /todos - returns all todos.
 - POST /todos - creates a new todo.
 
-Todos must contain between 1 and 140 characters.
+## Configuration
 
-## Create namespace
+The application uses environment variables from
+the shared todo-config ConfigMap.
+
+- PORT: server port
+- MAX_TODO_LENGTH: maximum todo length
+
+## Create namespace and configuration
 
 Run from the repository root:
 
 ```bash
 kubectl apply -f namespaces/project.yaml
+kubectl apply -f todo_app/manifests/configmap.yaml
 ```
 
 ## Build and deploy
@@ -25,8 +32,8 @@ kubectl apply -f namespaces/project.yaml
 Run from the todo_backend directory:
 
 ```bash
-docker build -t todo-backend:2.2 .
-k3d image import todo-backend:2.2
+docker build -t todo-backend:2.6 .
+k3d image import todo-backend:2.6
 kubectl apply -f manifests
 ```
 
@@ -38,6 +45,13 @@ http://todo-backend-svc:2345/todos
 
 ```bash
 kubectl logs deployment/todo-backend -n project
+```
+
+## Check configuration
+
+```bash
+kubectl exec -n project deployment/todo-backend -- printenv PORT
+kubectl exec -n project deployment/todo-backend -- printenv MAX_TODO_LENGTH
 ```
 
 Todos reset when the backend container restarts.

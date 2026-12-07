@@ -1,17 +1,20 @@
 const http = require('node:http')
 const fs = require('node:fs')
 
-const PORT = Number(process.env.PORT || 3000)
-
-const IMAGE_PATH = '/data/image.jpg'
-const CACHE_TIME = 10 * 60 * 1000
-
-const BACKEND_URL = 'http://todo-backend-svc:2345'
+const PORT = Number(process.env.PORT)
+const IMAGE_PATH = process.env.IMAGE_PATH
+const IMAGE_URL = process.env.IMAGE_URL
+const CACHE_TIME = Number(process.env.CACHE_TIME)
+const BACKEND_URL = process.env.BACKEND_URL
+const REQUEST_TIMEOUT = Number(process.env.REQUEST_TIMEOUT)
+const MAX_TODO_LENGTH = Number(process.env.MAX_TODO_LENGTH)
 
 let downloading = null
 
 const downloadImage = async () => {
-  const response = await fetch('https://picsum.photos/1200')
+  const response = await fetch(IMAGE_URL, {
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT)
+  })
 
   if (!response.ok) {
     throw new Error('Image download failed')
@@ -19,8 +22,8 @@ const downloadImage = async () => {
 
   const image = Buffer.from(await response.arrayBuffer())
 
-  fs.writeFileSync('/data/image.tmp', image)
-  fs.renameSync('/data/image.tmp', IMAGE_PATH)
+  fs.writeFileSync(`${IMAGE_PATH}.tmp`, image)
+  fs.renameSync(`${IMAGE_PATH}.tmp`, IMAGE_PATH)
 
   console.log('New image downloaded')
 }
@@ -97,7 +100,7 @@ const server = http.createServer(async (request, response) => {
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({ todo }),
-        signal: AbortSignal.timeout(5000)
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT)
       })
 
       if (!result.ok) {
@@ -123,7 +126,7 @@ const server = http.createServer(async (request, response) => {
   if (request.method === 'GET' && request.url === '/') {
     try {
       const result = await fetch(`${BACKEND_URL}/todos`, {
-        signal: AbortSignal.timeout(5000)
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT)
       })
 
       if (!result.ok) {
@@ -158,7 +161,7 @@ const server = http.createServer(async (request, response) => {
               <input
                 type="text"
                 name="todo"
-                maxlength="140"
+                maxlength="${MAX_TODO_LENGTH}"
                 placeholder="Kirjoita tehtävä"
                 required
               >
