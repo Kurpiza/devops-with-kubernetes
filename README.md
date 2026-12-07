@@ -23,3 +23,6 @@
 - [2.1 Log output](https://github.com/Kurpiza/devops-with-kubernetes/tree/2.1/log_output)
 - [2.2 Todo app](https://github.com/Kurpiza/devops-with-kubernetes/tree/2.2/todo_app)
 - [2.2 Todo backend](https://github.com/Kurpiza/devops-with-kubernetes/tree/2.2/todo_backend)
+- [2.3 Ping pong](https://github.com/Kurpiza/devops-with-kubernetes/tree/2.3/ping_pong)
+- [2.3 Log output](https://github.com/Kurpiza/devops-with-kubernetes/tree/2.3/log_output)
+- [2.3 Namespace](https://github.com/Kurpiza/devops-with-kubernetes/tree/2.3/namespaces)
