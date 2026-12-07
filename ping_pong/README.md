@@ -1,37 +1,41 @@
 # Ping pong
 
-An HTTP server that returns pong and an increasing counter.
-The counter is stored in memory.
+An HTTP server with a persistent request counter.
 
-## Build and deploy
+The counter is stored in a file on a PersistentVolume
+shared with the Log output application.
 
-```bash
-docker build -t ping-pong:1.9 .
-k3d image import ping-pong:1.9
-kubectl apply -f manifests
-```
-
-## Configure shared Ingress
+## Configure storage
 
 Run from the repository root:
 
 ```bash
-kubectl delete ingress todo-app-ingress --ignore-not-found
-kubectl apply -f log_output/manifests
+docker exec k3d-k3s-default-agent-0 mkdir -p /tmp/kube
+kubectl apply -f storage
 ```
 
-The Log output image must also be built and imported
-according to its README.
+## Build and deploy
 
-## Access the applications
-
-- Log output: http://localhost:8081/
-- Ping pong: http://localhost:8081/pingpong
-
-The counter increases with every GET request to /pingpong.
-
-## View logs
+Run from the ping_pong directory:
 
 ```bash
-kubectl logs deployment/ping-pong
+docker build -t ping-pong:1.11 .
+k3d image import ping-pong:1.11
+kubectl apply -f manifests
 ```
+
+## Access the application
+
+http://localhost:8081/pingpong
+
+Deploy Log output according to its README
+to configure the shared Ingress.
+
+## Test persistence
+
+```bash
+kubectl delete pod -l app=ping-pong
+kubectl wait --for=condition=Ready pod -l app=ping-pong --timeout=120s
+```
+
+The counter survives pod deletion.

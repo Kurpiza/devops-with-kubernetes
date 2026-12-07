@@ -13,3 +13,6 @@
 - [1.9 Ping pong](https://github.com/Kurpiza/devops-with-kubernetes/tree/1.9/ping_pong)
 - [1.9 Log output](https://github.com/Kurpiza/devops-with-kubernetes/tree/1.9/log_output)
 - [1.10](https://github.com/Kurpiza/devops-with-kubernetes/tree/1.10/log_output)
+- [1.11 Ping pong](https://github.com/Kurpiza/devops-with-kubernetes/tree/1.11/ping_pong)
+- [1.11 Log output](https://github.com/Kurpiza/devops-with-kubernetes/tree/1.11/log_output)
+- [1.11 Storage](https://github.com/Kurpiza/devops-with-kubernetes/tree/1.11/storage)
