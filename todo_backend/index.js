@@ -1,13 +1,21 @@
 const http = require('node:http')
+const { Pool } = require('pg')
 
 const PORT = Number(process.env.PORT)
 const MAX_TODO_LENGTH = Number(process.env.MAX_TODO_LENGTH)
 
-const todos = [
-  'Opiskele Kubernetesia',
-  'Tee ruokaa',
-  'Käy kaupassa'
-]
+const pool = new Pool()
+
+const initializeDatabase = async () => {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS todos (
+      id SERIAL PRIMARY KEY,
+      todo TEXT NOT NULL
+    )
+  `)
+
+  console.log('Database initialized')
+}
 
 const server = http.createServer(async (request, response) => {
   response.setHeader(
@@ -16,12 +24,30 @@ const server = http.createServer(async (request, response) => {
   )
 
   if (request.method === 'GET' && request.url === '/todos') {
-    response.writeHead(200)
-    response.end(JSON.stringify(todos))
+    try {
+      const result = await pool.query(`
+        SELECT todo FROM todos ORDER BY id
+      `)
+
+      const todos = result.rows.map(row => row.todo)
+
+      response.writeHead(200)
+      response.end(JSON.stringify(todos))
+    } catch (error) {
+      console.error(error)
+
+      response.writeHead(503)
+      response.end(JSON.stringify({
+        error: 'Database unavailable'
+      }))
+    }
+
     return
   }
 
   if (request.method === 'POST' && request.url === '/todos') {
+    let data
+
     try {
       let body = ''
 
@@ -29,22 +55,36 @@ const server = http.createServer(async (request, response) => {
         body += chunk
       }
 
-      const data = JSON.parse(body)
-      const todo = data.todo
+      data = JSON.parse(body)
+    } catch (error) {
+      response.writeHead(400)
+      response.end(JSON.stringify({
+        error: 'Invalid request'
+      }))
 
-      if (
-        typeof todo !== 'string' ||
-        todo.trim().length === 0 ||
-        todo.length > MAX_TODO_LENGTH
-      ) {
-        response.writeHead(400)
-        response.end(JSON.stringify({
-          error: 'Invalid todo'
-        }))
-        return
-      }
+      return
+    }
 
-      todos.push(todo.trim())
+    const todo = data?.todo
+
+    if (
+      typeof todo !== 'string' ||
+      todo.trim().length === 0 ||
+      todo.length > MAX_TODO_LENGTH
+    ) {
+      response.writeHead(400)
+      response.end(JSON.stringify({
+        error: 'Invalid todo'
+      }))
+
+      return
+    }
+
+    try {
+      await pool.query(
+        'INSERT INTO todos (todo) VALUES ($1)',
+        [todo.trim()]
+      )
 
       console.log('New todo:', todo.trim())
 
@@ -53,9 +93,11 @@ const server = http.createServer(async (request, response) => {
         todo: todo.trim()
       }))
     } catch (error) {
-      response.writeHead(400)
+      console.error(error)
+
+      response.writeHead(503)
       response.end(JSON.stringify({
-        error: 'Invalid request'
+        error: 'Database unavailable'
       }))
     }
 
@@ -68,6 +110,23 @@ const server = http.createServer(async (request, response) => {
   }))
 })
 
-server.listen(PORT, '0.0.0.0', () => {
-  console.log(`Server started in port ${PORT}`)
-})
+const start = async () => {
+  while (true) {
+    try {
+      await initializeDatabase()
+      break
+    } catch (error) {
+      console.error('Waiting for database:', error.message)
+
+      await new Promise(resolve => {
+        setTimeout(resolve, 3000)
+      })
+    }
+  }
+
+  server.listen(PORT, '0.0.0.0', () => {
+    console.log(`Server started in port ${PORT}`)
+  })
+}
+
+start()

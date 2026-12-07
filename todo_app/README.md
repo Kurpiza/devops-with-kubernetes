@@ -1,6 +1,6 @@
 # Todo app
 
-A simple server-side rendered Todo application running
+A server-side rendered Todo application running
 in the project namespace.
 
 ## Features
@@ -10,6 +10,7 @@ in the project namespace.
 - Persistent image storage
 - Creating and displaying todos
 - Configurable todo length limit
+- Persistent todo storage in PostgreSQL
 - HTTP communication with the Todo backend
 
 ## Configuration
@@ -23,6 +24,12 @@ The todo-config ConfigMap provides environment variables:
 - CACHE_TIME
 - REQUEST_TIMEOUT
 - MAX_TODO_LENGTH
+- PGHOST
+- PGPORT
+- PGUSER
+- PGDATABASE
+
+The database password is stored in a Kubernetes Secret.
 
 ## Create the Kubernetes cluster
 
@@ -53,7 +60,8 @@ kubectl apply -f storage/todo-pvc.yaml
 
 ## Backend
 
-Deploy todo_backend according to its README.
+Deploy PostgreSQL and todo_backend according to
+the todo_backend README.
 
 ## Build and deploy
 
@@ -88,4 +96,4 @@ kubectl get ingress -n project
 ```
 
 Images are stored in a PersistentVolume.
-Todos are stored in backend memory.
+Todos are stored in PostgreSQL and persist after restarts.

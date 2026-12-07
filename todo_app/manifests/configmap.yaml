@@ -11,3 +11,7 @@ data:
   CACHE_TIME: "600000"
   REQUEST_TIMEOUT: "5000"
   MAX_TODO_LENGTH: "140"
+  PGHOST: "postgres-svc"
+  PGPORT: "5432"
+  PGUSER: "postgres"
+  PGDATABASE: "todos"
