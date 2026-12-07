@@ -16,3 +16,5 @@
 - [1.11 Ping pong](https://github.com/Kurpiza/devops-with-kubernetes/tree/1.11/ping_pong)
 - [1.11 Log output](https://github.com/Kurpiza/devops-with-kubernetes/tree/1.11/log_output)
 - [1.11 Storage](https://github.com/Kurpiza/devops-with-kubernetes/tree/1.11/storage)
+- [1.12 Todo app](https://github.com/Kurpiza/devops-with-kubernetes/tree/1.12/todo_app)
+- [1.12 Storage](https://github.com/Kurpiza/devops-with-kubernetes/tree/1.12/storage)

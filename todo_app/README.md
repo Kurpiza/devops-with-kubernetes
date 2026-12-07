@@ -1,12 +1,10 @@
 # Todo app
 
-A simple HTTP server with a configurable PORT.
+A simple web application displaying a random image
+from Lorem Picsum.
 
-## Run locally
-
-```bash
-node index.js
-```
+The image is cached for 10 minutes and stored
+in a PersistentVolume.
 
 ## Create the Kubernetes cluster
 
@@ -14,13 +12,30 @@ node index.js
 k3d cluster create --port 8082:30080@agent:0 -p 8081:80@loadbalancer --agents 2
 ```
 
-## Build and deploy
+## Configure storage
+
+Run from the repository root:
 
 ```bash
-docker build -t todo-app:1.2 .
-k3d image import todo-app:1.2
+docker exec k3d-k3s-default-agent-0 mkdir -p /tmp/todo-images
+kubectl apply -f storage/todo-pv.yaml
+kubectl apply -f storage/todo-pvc.yaml
+```
+
+## Build and deploy
+
+Run from the todo_app directory:
+
+```bash
+docker build -t todo-app:1.12 .
+k3d image import todo-app:1.12
+kubectl delete ingress log-output-ingress --ignore-not-found
 kubectl apply -f manifests
 ```
+
+## Access the application
+
+http://localhost:8081
 
 ## View logs
 
@@ -28,14 +43,21 @@ kubectl apply -f manifests
 kubectl logs deployment/todo-app
 ```
 
-## Access the application
-
-Open http://localhost:8081 in a browser.
-
-The application is exposed using an Ingress and a ClusterIP Service.
-
-If the Log output Ingress is active, remove it first:
+## Test persistence
 
 ```bash
-kubectl delete ingress log-output-ingress
+kubectl exec deployment/todo-app -- sha256sum /data/image.jpg
+kubectl delete pod -l app=todo-app
+kubectl wait --for=condition=Ready pod -l app=todo-app --timeout=120s
+kubectl exec deployment/todo-app -- sha256sum /data/image.jpg
 ```
+
+The image survives pod deletion.
+
+## Test cache expiration
+
+```bash
+kubectl exec deployment/todo-app -- touch -t 200001010000 /data/image.jpg
+```
+
+Refresh the browser to download a new image.
