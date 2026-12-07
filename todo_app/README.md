@@ -30,6 +30,12 @@ kubectl logs deployment/todo-app
 
 ## Access the application
 
-Open http://localhost:8082 in a browser.
+Open http://localhost:8081 in a browser.
 
-The application is exposed using a NodePort Service.
+The application is exposed using an Ingress and a ClusterIP Service.
+
+If the Log output Ingress is active, remove it first:
+
+```bash
+kubectl delete ingress log-output-ingress
+```
