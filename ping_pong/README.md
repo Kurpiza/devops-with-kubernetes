@@ -1,13 +1,21 @@
 # Ping pong
 
-An HTTP server with an in-memory request counter.
+An HTTP application that stores its counter in PostgreSQL.
 
-The application runs in the exercises namespace.
+The application and database run in the exercises namespace.
 
 ## Endpoints
 
-- GET /pingpong - returns pong and increments the counter.
+- GET /pingpong - increments the counter and returns pong.
 - GET /count - returns the current counter.
+
+## Database
+
+- PostgreSQL 18.0
+- StatefulSet with one replica
+- Headless Service
+- PersistentVolumeClaim using local-path storage
+- Database password stored in a Kubernetes Secret
 
 ## Create namespace
 
@@ -17,30 +25,63 @@ Run from the repository root:
 kubectl apply -f namespaces/exercises.yaml
 ```
 
+## Create database secret
+
+Run in PowerShell before the first deployment:
+
+```powershell
+$password = [guid]::NewGuid().ToString("N")
+kubectl create secret generic postgres-secret -n exercises --from-literal="password=$password"
+```
+
+Do not recreate the secret for an existing database.
+
+## Deploy PostgreSQL
+
+Run from the repository root:
+
+```bash
+kubectl apply -f ping_pong/manifests/postgres.yaml
+kubectl rollout status statefulset/postgres-ss -n exercises --timeout=300s
+```
+
 ## Build and deploy
 
 Run from the ping_pong directory:
 
 ```bash
-docker build -t ping-pong:2.1 .
-k3d image import ping-pong:2.1
+docker build -t ping-pong:2.7 .
+k3d image import ping-pong:2.7
 kubectl apply -f manifests
 ```
 
-## Internal service
-
-http://ping-pong-svc:2345/count
-
 ## Access the application
 
-http://localhost:8081/pingpong
+Deploy Log output according to its README.
 
-Deploy Log output to configure the shared Ingress.
+http://localhost:8081/pingpong
 
 ## View logs
 
 ```bash
 kubectl logs deployment/ping-pong -n exercises
+kubectl logs postgres-ss-0 -n exercises
 ```
 
-The counter resets when the container restarts.
+## Check database
+
+```bash
+kubectl exec -n exercises postgres-ss-0 -- psql -U postgres -d pingpong -c "SELECT * FROM counter;"
+```
+
+## Test persistence
+
+```bash
+kubectl rollout restart deployment/ping-pong -n exercises
+kubectl rollout status deployment/ping-pong -n exercises
+kubectl delete pod postgres-ss-0 -n exercises
+kubectl rollout status statefulset/postgres-ss -n exercises
+```
+
+The counter persists after application and database pod restarts.
+Do not delete the database PVC.
