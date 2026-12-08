@@ -15,23 +15,19 @@ spec:
     spec:
       containers:
         - name: todo-backend
-          image: todo-backend:2.8
+          image: todo-backend:2.10
           imagePullPolicy: IfNotPresent
-
           envFrom:
             - configMapRef:
                 name: todo-config
-
           env:
             - name: PGPASSWORD
               valueFrom:
                 secretKeyRef:
                   name: postgres-secret
                   key: password
-
           ports:
             - containerPort: 3000
-
           readinessProbe:
             httpGet:
               path: /todos

@@ -18,16 +18,13 @@ const initializeDatabase = async () => {
 }
 
 const server = http.createServer(async (request, response) => {
-  response.setHeader(
-    'Content-Type',
-    'application/json; charset=utf-8'
-  )
+  response.setHeader('Content-Type', 'application/json; charset=utf-8')
 
   if (request.method === 'GET' && request.url === '/todos') {
     try {
-      const result = await pool.query(`
-        SELECT todo FROM todos ORDER BY id
-      `)
+      const result = await pool.query(
+        'SELECT todo FROM todos ORDER BY id'
+      )
 
       const todos = result.rows.map(row => row.todo)
 
@@ -35,11 +32,8 @@ const server = http.createServer(async (request, response) => {
       response.end(JSON.stringify(todos))
     } catch (error) {
       console.error(error)
-
       response.writeHead(503)
-      response.end(JSON.stringify({
-        error: 'Database unavailable'
-      }))
+      response.end(JSON.stringify({ error: 'Database unavailable' }))
     }
 
     return
@@ -57,26 +51,35 @@ const server = http.createServer(async (request, response) => {
 
       data = JSON.parse(body)
     } catch (error) {
-      response.writeHead(400)
-      response.end(JSON.stringify({
-        error: 'Invalid request'
-      }))
+      console.warn('Rejected request: Invalid JSON')
 
+      response.writeHead(400)
+      response.end(JSON.stringify({ error: 'Invalid request' }))
       return
     }
 
     const todo = data?.todo
 
-    if (
-      typeof todo !== 'string' ||
-      todo.trim().length === 0 ||
-      todo.length > MAX_TODO_LENGTH
-    ) {
+    console.log('Received todo:', JSON.stringify(todo))
+
+    if (typeof todo !== 'string' || todo.trim().length === 0) {
+      console.warn('Rejected todo: Invalid or empty todo', JSON.stringify(todo))
+
+      response.writeHead(400)
+      response.end(JSON.stringify({ error: 'Invalid todo' }))
+      return
+    }
+
+    if (todo.length > MAX_TODO_LENGTH) {
+      console.warn(
+        `Rejected todo: ${todo.length} characters, maximum ${MAX_TODO_LENGTH}. Todo:`,
+        JSON.stringify(todo)
+      )
+
       response.writeHead(400)
       response.end(JSON.stringify({
-        error: 'Invalid todo'
+        error: `Todo must not exceed ${MAX_TODO_LENGTH} characters`
       }))
-
       return
     }
 
@@ -86,28 +89,21 @@ const server = http.createServer(async (request, response) => {
         [todo.trim()]
       )
 
-      console.log('New todo:', todo.trim())
+      console.log('Accepted todo:', JSON.stringify(todo.trim()))
 
       response.writeHead(201)
-      response.end(JSON.stringify({
-        todo: todo.trim()
-      }))
+      response.end(JSON.stringify({ todo: todo.trim() }))
     } catch (error) {
       console.error(error)
-
       response.writeHead(503)
-      response.end(JSON.stringify({
-        error: 'Database unavailable'
-      }))
+      response.end(JSON.stringify({ error: 'Database unavailable' }))
     }
 
     return
   }
 
   response.writeHead(404)
-  response.end(JSON.stringify({
-    error: 'Not found'
-  }))
+  response.end(JSON.stringify({ error: 'Not found' }))
 })
 
 const start = async () => {
@@ -117,10 +113,7 @@ const start = async () => {
       break
     } catch (error) {
       console.error('Waiting for database:', error.message)
-
-      await new Promise(resolve => {
-        setTimeout(resolve, 3000)
-      })
+      await new Promise(resolve => setTimeout(resolve, 3000))
     }
   }
 
