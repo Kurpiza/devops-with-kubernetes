@@ -1,0 +1,26 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: project
+
+resources:
+  - namespaces/project.yaml
+  - todo_app/gke/configmap.yaml
+  - todo_app/gke/pvc.yaml
+  - todo_backend/gke/postgres.yaml
+  - todo_backend/gke/deployment.yaml
+  - todo_backend/gke/service.yaml
+  - todo_app/gke/deployment.yaml
+  - todo_app/gke/service.yaml
+  - todo_cronjob/gke/cronjob.yaml
+
+images:
+  - name: PROJECT/TODO_APP
+    newName: europe-north1-docker.pkg.dev/dwk-gke-517110/my-repository/todo-app
+    newTag: "3.5"
+  - name: PROJECT/TODO_BACKEND
+    newName: europe-north1-docker.pkg.dev/dwk-gke-517110/my-repository/todo-backend
+    newTag: "3.5"
+  - name: PROJECT/TODO_CRONJOB
+    newName: europe-north1-docker.pkg.dev/dwk-gke-517110/my-repository/todo-cronjob
+    newTag: "3.5"

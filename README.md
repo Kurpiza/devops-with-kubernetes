@@ -49,3 +49,8 @@
 
 - [3.4 Ping-pong](https://github.com/Kurpiza/devops-with-kubernetes/tree/3.4/ping_pong)
 - [3.4 Log output](https://github.com/Kurpiza/devops-with-kubernetes/tree/3.4/log_output)
+
+- [3.5 Todo app](https://github.com/Kurpiza/devops-with-kubernetes/tree/3.5/todo_app)
+- [3.5 Todo backend](https://github.com/Kurpiza/devops-with-kubernetes/tree/3.5/todo_backend)
+- [3.5 Todo CronJob](https://github.com/Kurpiza/devops-with-kubernetes/tree/3.5/todo_cronjob)
+- [3.5 Kustomize](https://github.com/Kurpiza/devops-with-kubernetes/blob/3.5/kustomization.yaml)

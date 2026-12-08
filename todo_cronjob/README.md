@@ -73,3 +73,19 @@ http://localhost:8081
 The generated todo appears in the Todo list.
 
 The CronJob runs automatically every hour.
+## Exercise 3.5 - Kustomize and GKE
+
+The CronJob is included in the repository root kustomization.yaml.
+
+Its GKE manifest is located in todo_cronjob/gke/cronjob.yaml.
+
+### Deploy and inspect
+
+```powershell
+kubectl apply -k .
+kubectl get cronjob -n project
+kubectl get jobs -n project
+```
+
+The hourly schedule and application code remain unchanged.
+

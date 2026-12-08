@@ -294,3 +294,28 @@ Do not delete the PersistentVolumeClaim because it contains the database data.
 ## Exercise
 
 2.10 - The project, step 13
+## Exercise 3.5 - Kustomize and GKE
+
+The Todo backend and PostgreSQL are deployed to GKE using
+the kustomization.yaml file in the repository root.
+
+The GKE manifests are located in todo_backend/gke.
+
+PostgreSQL uses dynamically provisioned persistent storage.
+The database password is stored in a Kubernetes Secret.
+
+### Deploy
+
+Follow the initial setup instructions in todo_app/README.md.
+
+```powershell
+kubectl apply -k .
+kubectl rollout status statefulset/postgres-ss -n project
+kubectl rollout status deployment/todo-backend -n project
+```
+
+The backend remains accessible internally through
+todo-backend-svc on port 2345.
+
+No application code changes were required.
+
