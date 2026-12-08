@@ -125,3 +125,51 @@ Both endpoints were successfully tested in GKE.
 The GKE version uses service port 80 for Ping-pong.
 Earlier local configurations are available in previous releases.
 
+
+## Exercise 3.3 - To the Gateway
+
+The Ingress has been replaced with Gateway API.
+Both applications use ClusterIP services.
+
+### Enable Gateway API
+
+```powershell
+gcloud container clusters update dwk-cluster --location=europe-north1-b --gateway-api=standard
+kubectl get gatewayclass
+```
+
+### Remove the previous Ingress
+
+```powershell
+kubectl delete ingress log-output-ingress -n exercises --ignore-not-found
+```
+
+### Deploy
+
+```powershell
+kubectl apply -f ping_pong/gke/service.yaml
+kubectl apply -f log_output/gke/service.yaml
+kubectl apply -f log_output/gke/gateway.yaml
+kubectl apply -f log_output/gke/route.yaml
+```
+
+### Test
+
+```powershell
+kubectl get gateway,httproute -n exercises
+
+$IP = kubectl get gateway my-gateway -n exercises -o jsonpath='{.status.addresses[0].value}'
+
+curl.exe "http://$IP/"
+curl.exe "http://$IP/pingpong"
+```
+
+The Gateway uses the gke-l7-global-external-managed GatewayClass.
+
+The HTTPRoute routes / to Log output and /pingpong to Ping-pong.
+
+Gateway provisioning may take several minutes.
+
+Both endpoints were successfully tested in GKE.
+No application code or database changes were required.
+

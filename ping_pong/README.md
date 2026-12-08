@@ -171,3 +171,20 @@ The counter is stored in PostgreSQL.
 The shared Ingress is defined in log_output/gke/ingress.yaml.
 Both applications were successfully tested through the Ingress.
 
+
+## Exercise 3.3 - To the Gateway
+
+The Ingress has been replaced with Gateway API.
+
+The Ping-pong service now uses ClusterIP.
+
+```powershell
+kubectl apply -f ping_pong/gke/service.yaml
+```
+
+The shared Gateway and HTTPRoute are defined in
+log_output/gke/gateway.yaml and log_output/gke/route.yaml.
+
+The /pingpong endpoint remains unchanged.
+The application was successfully tested through the Gateway.
+
