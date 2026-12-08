@@ -331,3 +331,17 @@ PostgreSQL and its persistent storage remain unchanged.
 
 See todo_app/README.md for deployment instructions.
 
+
+## Exercise 3.7 - Separate environments for branches
+
+Each branch environment has its own Todo backend,
+PostgreSQL database, Secret and persistent storage.
+
+The main branch uses the project namespace.
+Other branches use namespaces matching their branch names.
+
+The deployment pipeline creates the database Secret
+only if it does not already exist.
+
+See todo_app/README.md for deployment instructions.
+

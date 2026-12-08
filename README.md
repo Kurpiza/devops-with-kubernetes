@@ -59,3 +59,9 @@
 - [3.6 Todo backend](https://github.com/Kurpiza/devops-with-kubernetes/tree/3.6/todo_backend)
 - [3.6 Todo CronJob](https://github.com/Kurpiza/devops-with-kubernetes/tree/3.6/todo_cronjob)
 - [3.6 GitHub Actions](https://github.com/Kurpiza/devops-with-kubernetes/tree/3.6/.github/workflows)
+
+- [3.7 Todo app](https://github.com/Kurpiza/devops-with-kubernetes/tree/3.7/todo_app)
+- [3.7 Todo backend](https://github.com/Kurpiza/devops-with-kubernetes/tree/3.7/todo_backend)
+- [3.7 Todo CronJob](https://github.com/Kurpiza/devops-with-kubernetes/tree/3.7/todo_cronjob)
+- [3.7 GitHub Actions](https://github.com/Kurpiza/devops-with-kubernetes/tree/3.7/.github/workflows)
+- [3.7 Kustomize](https://github.com/Kurpiza/devops-with-kubernetes/blob/3.7/kustomization.yaml)

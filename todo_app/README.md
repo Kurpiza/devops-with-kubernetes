@@ -162,3 +162,54 @@ The image tags contain the branch name and Git commit SHA.
 The GitHub Actions workflow completed successfully and the
 automatically deployed application images were verified in GKE.
 
+
+## Exercise 3.7 - Separate environments for branches
+
+The GitHub Actions workflow deploys each Git branch into
+a separate Kubernetes namespace.
+
+The main branch is deployed into the project namespace.
+Other branches are deployed into namespaces matching their names.
+
+Each environment has its own:
+
+- Todo application
+- Todo backend
+- PostgreSQL database
+- Persistent storage
+- ConfigMap
+- Database Secret
+- CronJob
+- LoadBalancer service
+
+The database Secret is created automatically if it does not exist.
+
+### Create a test environment
+
+```powershell
+git checkout -b test
+git push -u origin test
+```
+
+### Inspect environments
+
+```powershell
+kubectl get pods,svc,pvc,cronjob -n project
+kubectl get pods,svc,pvc,cronjob -n test
+```
+
+### Access environments
+
+```powershell
+$TODO_IP = kubectl get svc todo-app-svc -n project -o jsonpath='{.status.loadBalancer.ingress[0].ip}'
+$TEST_IP = kubectl get svc todo-app-svc -n test -o jsonpath='{.status.loadBalancer.ingress[0].ip}'
+
+Start-Process "http://$TODO_IP/"
+Start-Process "http://$TEST_IP/"
+```
+
+Both environments were successfully tested.
+
+Branch deletion does not automatically remove the environment
+in this exercise.
+

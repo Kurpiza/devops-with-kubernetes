@@ -101,3 +101,15 @@ The hourly schedule remains unchanged.
 
 See todo_app/README.md for deployment instructions.
 
+
+## Exercise 3.7 - Separate environments for branches
+
+Each branch environment includes its own CronJob.
+
+The CronJob communicates with the Todo backend
+in the same namespace.
+
+The hourly schedule remains unchanged.
+
+See todo_app/README.md for deployment instructions.
+
