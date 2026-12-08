@@ -38,5 +38,5 @@
 - [2.8 Todo backend](https://github.com/Kurpiza/devops-with-kubernetes/tree/2.8/todo_backend)
 - [2.9 Todo CronJob](https://github.com/Kurpiza/devops-with-kubernetes/tree/2.9/todo_cronjob)
 - [2.9 Todo app](https://github.com/Kurpiza/devops-with-kubernetes/tree/2.9/todo_app)
-- [2.19 Todo backend](https://github.com/Kurpiza/devops-with-kubernetes/tree/2.10/todo_backend)
+- [2.10 Todo backend](https://github.com/Kurpiza/devops-with-kubernetes/tree/2.10/todo_backend)
 - [2.10 Monitoring](https://github.com/Kurpiza/devops-with-kubernetes/tree/2.10/monitoring)
