@@ -319,3 +319,15 @@ todo-backend-svc on port 2345.
 
 No application code changes were required.
 
+
+## Exercise 3.6 - Automatic deployment
+
+The Todo backend is built, published and deployed automatically
+by the GitHub Actions workflow in .github/workflows/main.yaml.
+
+The workflow uses Kustomize to update the backend image.
+
+PostgreSQL and its persistent storage remain unchanged.
+
+See todo_app/README.md for deployment instructions.
+

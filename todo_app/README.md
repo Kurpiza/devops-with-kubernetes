@@ -113,3 +113,52 @@ Check the CronJob:
 ```bash
 kubectl get cronjobs -n project
 ```
+## Exercise 3.6 - Automatic deployment
+
+The Todo project is automatically deployed to Google Kubernetes
+Engine using GitHub Actions.
+
+The workflow is located at .github/workflows/main.yaml.
+
+The deployment pipeline:
+
+1. Authenticates to Google Cloud using Workload Identity Federation.
+2. Builds the Todo app, backend and CronJob Docker images.
+3. Publishes the images to Google Artifact Registry.
+4. Updates the images using Kustomize.
+5. Deploys the project to GKE.
+6. Verifies the application deployment rollouts.
+
+### GitHub environment
+
+The workflow uses the GKE_PROJECT environment with the following
+environment secrets:
+
+- GKE_PROJECT
+- SERVICE_ACCOUNT
+- WORKLOAD_IDENTITY_PROVIDER
+
+Authentication uses short-lived credentials instead of a service
+account JSON key.
+
+The PostgreSQL Secret must already exist in the project namespace.
+
+### Trigger deployment
+
+```powershell
+git push origin main
+```
+
+### Verify deployment
+
+```powershell
+kubectl get deployments -n project -o custom-columns="NAME:.metadata.name,IMAGE:.spec.template.spec.containers[0].image"
+
+kubectl get pods,svc,pvc,cronjob -n project
+```
+
+The image tags contain the branch name and Git commit SHA.
+
+The GitHub Actions workflow completed successfully and the
+automatically deployed application images were verified in GKE.
+

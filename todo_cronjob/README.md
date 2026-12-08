@@ -89,3 +89,15 @@ kubectl get jobs -n project
 
 The hourly schedule and application code remain unchanged.
 
+
+## Exercise 3.6 - Automatic deployment
+
+The CronJob image is built and published automatically
+by the GitHub Actions deployment pipeline.
+
+Kustomize updates the CronJob image during deployment.
+
+The hourly schedule remains unchanged.
+
+See todo_app/README.md for deployment instructions.
+
