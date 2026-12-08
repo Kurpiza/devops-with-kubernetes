@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: log-output
+  namespace: exercises
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: log-output
+  template:
+    metadata:
+      labels:
+        app: log-output
+    spec:
+      volumes:
+        - name: shared-status
+          emptyDir: {}
+        - name: config-volume
+          configMap:
+            name: log-output-config
+            items:
+              - key: information.txt
+                path: information.txt
+      containers:
+        - name: writer
+          image: europe-north1-docker.pkg.dev/dwk-gke-517110/my-repository/log-output:3.2
+          command: ["node", "writer.js"]
+          volumeMounts:
+            - name: shared-status
+              mountPath: /shared
+        - name: reader
+          image: europe-north1-docker.pkg.dev/dwk-gke-517110/my-repository/log-output:3.2
+          command: ["node", "reader.js"]
+          ports:
+            - containerPort: 3000
+          env:
+            - name: MESSAGE
+              valueFrom:
+                configMapKeyRef:
+                  name: log-output-config
+                  key: MESSAGE
+          volumeMounts:
+            - name: shared-status
+              mountPath: /shared
+            - name: config-volume
+              mountPath: /config
+              readOnly: true

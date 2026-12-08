@@ -2,7 +2,6 @@ const http = require('node:http')
 const { Pool } = require('pg')
 
 const PORT = Number(process.env.PORT)
-
 const pool = new Pool()
 
 const initializeDatabase = async () => {
@@ -18,16 +17,19 @@ const initializeDatabase = async () => {
     VALUES (1, 0)
     ON CONFLICT (id) DO NOTHING
   `)
-
-  console.log('Database initialized')
 }
 
 const server = http.createServer(async (request, response) => {
+  response.setHeader('Content-Type', 'text/plain; charset=utf-8')
+
   try {
-    if (
-      request.method === 'GET' &&
-      request.url === '/pingpong'
-    ) {
+    if (request.method === 'GET' && request.url === '/') {
+      response.writeHead(200)
+      response.end('OK')
+      return
+    }
+
+    if (request.method === 'GET' && request.url === '/pingpong') {
       const result = await pool.query(`
         UPDATE counter
         SET value = value + 1
@@ -35,33 +37,23 @@ const server = http.createServer(async (request, response) => {
         RETURNING value - 1 AS value
       `)
 
-      response.writeHead(200, {
-        'Content-Type': 'text/plain'
-      })
-
+      response.writeHead(200)
       response.end(`pong ${result.rows[0].value}`)
       return
     }
 
-    if (
-      request.method === 'GET' &&
-      request.url === '/count'
-    ) {
+    if (request.method === 'GET' && request.url === '/count') {
       const result = await pool.query(`
         SELECT value FROM counter WHERE id = 1
       `)
 
-      response.writeHead(200, {
-        'Content-Type': 'text/plain'
-      })
-
+      response.writeHead(200)
       response.end(String(result.rows[0].value))
       return
     }
 
     response.writeHead(404)
     response.end('Not found')
-
   } catch (error) {
     console.error(error)
     response.writeHead(503)
@@ -76,10 +68,7 @@ const start = async () => {
       break
     } catch (error) {
       console.error('Waiting for database:', error.message)
-
-      await new Promise(resolve => {
-        setTimeout(resolve, 3000)
-      })
+      await new Promise(resolve => setTimeout(resolve, 3000))
     }
   }
 

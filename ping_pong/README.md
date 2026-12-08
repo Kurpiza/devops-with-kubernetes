@@ -136,3 +136,38 @@ curl.exe "http://$IP/count"
 
 The Ping-pong counter increases with each request.
 The counter is stored in PostgreSQL.
+## Exercise 3.2 - Back to Ingress
+
+The Ping-pong application is exposed through a GKE Ingress.
+
+### Build and push
+
+```powershell
+$IMAGE = "europe-north1-docker.pkg.dev/dwk-gke-517110/my-repository/ping-pong:3.2"
+docker build -t $IMAGE ./ping_pong
+docker push $IMAGE
+```
+
+### Deploy
+
+Use the PostgreSQL database and secret from exercise 3.1.
+
+```powershell
+kubectl apply -f ping_pong/gke/deployment.yaml
+kubectl apply -f ping_pong/gke/service.yaml
+kubectl rollout status deployment/ping-pong -n exercises
+```
+
+The service uses NodePort instead of LoadBalancer.
+
+Endpoints:
+
+- / returns HTTP 200 for health checks.
+- /pingpong increases the counter.
+- /count returns the current counter value.
+
+The counter is stored in PostgreSQL.
+
+The shared Ingress is defined in log_output/gke/ingress.yaml.
+Both applications were successfully tested through the Ingress.
+

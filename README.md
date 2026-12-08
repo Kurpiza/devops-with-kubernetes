@@ -41,3 +41,5 @@
 - [2.10 Todo backend](https://github.com/Kurpiza/devops-with-kubernetes/tree/2.10/todo_backend)
 - [2.10 Monitoring](https://github.com/Kurpiza/devops-with-kubernetes/tree/2.10/monitoring)
 - [3.1 Ping-pong](https://github.com/Kurpiza/devops-with-kubernetes/tree/3.1/ping_pong)
+- [3.2 Ping-pong](https://github.com/Kurpiza/devops-with-kubernetes/tree/3.2/ping_pong)
+- [3.2 Log output](https://github.com/Kurpiza/devops-with-kubernetes/tree/3.2/log_output)
