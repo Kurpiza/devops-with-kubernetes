@@ -173,3 +173,29 @@ Gateway provisioning may take several minutes.
 Both endpoints were successfully tested in GKE.
 No application code or database changes were required.
 
+
+## Exercise 3.4 - Rewritten routing
+
+The HTTPRoute uses a URLRewrite filter with ReplacePrefixMatch
+to rewrite /pingpong to / before forwarding requests to Ping-pong.
+
+The Log output route remains unchanged.
+
+### Apply the route
+
+```powershell
+kubectl apply -f log_output/gke/route.yaml
+kubectl describe httproute my-route -n exercises
+```
+
+### Test
+
+```powershell
+$IP = kubectl get gateway my-gateway -n exercises -o jsonpath='{.status.addresses[0].value}'
+
+curl.exe -i "http://$IP/"
+curl.exe -i "http://$IP/pingpong"
+```
+
+The HTTPRoute was successfully reconciled in GKE.
+

@@ -2,9 +2,10 @@ const http = require('node:http')
 const { Pool } = require('pg')
 
 const PORT = Number(process.env.PORT)
+
 const pool = new Pool()
 
-const initializeDatabase = async () => {
+const initialize = async () => {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS counter (
       id INTEGER PRIMARY KEY,
@@ -19,17 +20,11 @@ const initializeDatabase = async () => {
   `)
 }
 
-const server = http.createServer(async (request, response) => {
-  response.setHeader('Content-Type', 'text/plain; charset=utf-8')
+const server = http.createServer(async (req, res) => {
+  res.setHeader('Content-Type', 'text/plain; charset=utf-8')
 
   try {
-    if (request.method === 'GET' && request.url === '/') {
-      response.writeHead(200)
-      response.end('OK')
-      return
-    }
-
-    if (request.method === 'GET' && request.url === '/pingpong') {
+    if (req.method === 'GET' && req.url === '/') {
       const result = await pool.query(`
         UPDATE counter
         SET value = value + 1
@@ -37,37 +32,37 @@ const server = http.createServer(async (request, response) => {
         RETURNING value - 1 AS value
       `)
 
-      response.writeHead(200)
-      response.end(`pong ${result.rows[0].value}`)
+      res.statusCode = 200
+      res.end(`pong ${result.rows[0].value}`)
       return
     }
 
-    if (request.method === 'GET' && request.url === '/count') {
+    if (req.method === 'GET' && req.url === '/count') {
       const result = await pool.query(`
         SELECT value FROM counter WHERE id = 1
       `)
 
-      response.writeHead(200)
-      response.end(String(result.rows[0].value))
+      res.statusCode = 200
+      res.end(String(result.rows[0].value))
       return
     }
 
-    response.writeHead(404)
-    response.end('Not found')
+    res.statusCode = 404
+    res.end('Not found')
   } catch (error) {
     console.error(error)
-    response.writeHead(503)
-    response.end('Database unavailable')
+    res.statusCode = 503
+    res.end('Database unavailable')
   }
 })
 
 const start = async () => {
   while (true) {
     try {
-      await initializeDatabase()
+      await initialize()
       break
     } catch (error) {
-      console.error('Waiting for database:', error.message)
+      console.error(error)
       await new Promise(resolve => setTimeout(resolve, 3000))
     }
   }

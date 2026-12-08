@@ -46,3 +46,6 @@
 
 - [3.3 Ping-pong](https://github.com/Kurpiza/devops-with-kubernetes/tree/3.3/ping_pong)
 - [3.3 Log output](https://github.com/Kurpiza/devops-with-kubernetes/tree/3.3/log_output)
+
+- [3.4 Ping-pong](https://github.com/Kurpiza/devops-with-kubernetes/tree/3.4/ping_pong)
+- [3.4 Log output](https://github.com/Kurpiza/devops-with-kubernetes/tree/3.4/log_output)

@@ -188,3 +188,32 @@ log_output/gke/gateway.yaml and log_output/gke/route.yaml.
 The /pingpong endpoint remains unchanged.
 The application was successfully tested through the Gateway.
 
+
+## Exercise 3.4 - Rewritten routing
+
+The Ping-pong application now responds at the root path /.
+The /count endpoint and PostgreSQL counter remain unchanged.
+
+### Build and push
+
+```powershell
+$IMAGE = "europe-north1-docker.pkg.dev/dwk-gke-517110/my-repository/ping-pong:3.4"
+
+docker build -t $IMAGE ./ping_pong
+docker push $IMAGE
+```
+
+### Deploy
+
+```powershell
+kubectl apply -f ping_pong/gke/deployment.yaml
+kubectl rollout status deployment/ping-pong -n exercises
+kubectl apply -f log_output/gke/route.yaml
+```
+
+The Gateway rewrites external /pingpong requests to /.
+
+Both internal and external Ping-pong requests were successfully tested.
+
+GKE health checks to the root path may also increase the counter.
+
