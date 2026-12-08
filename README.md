@@ -40,3 +40,4 @@
 - [2.9 Todo app](https://github.com/Kurpiza/devops-with-kubernetes/tree/2.9/todo_app)
 - [2.10 Todo backend](https://github.com/Kurpiza/devops-with-kubernetes/tree/2.10/todo_backend)
 - [2.10 Monitoring](https://github.com/Kurpiza/devops-with-kubernetes/tree/2.10/monitoring)
+- [3.1 Ping-pong](https://github.com/Kurpiza/devops-with-kubernetes/tree/3.1/ping_pong)

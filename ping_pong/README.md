@@ -85,3 +85,54 @@ kubectl rollout status statefulset/postgres-ss -n exercises
 
 The counter persists after application and database pod restarts.
 Do not delete the database PVC.
+## Exercise 3.1 – Google Kubernetes Engine
+
+The Ping-pong application runs on Google Kubernetes
+Engine with a PostgreSQL database.
+
+The application is exposed using a LoadBalancer service.
+
+### Build and push the image
+
+```powershell
+$IMAGE = "europe-north1-docker.pkg.dev/dwk-gke-517110/my-repository/ping-pong:3.1"
+docker build -t $IMAGE ./ping_pong
+docker push $IMAGE
+```
+
+### Deploy to GKE
+
+Run from the repository root with the GKE context selected.
+
+```powershell
+kubectl apply -f namespaces/exercises.yaml
+
+$password = [guid]::NewGuid().ToString("N")
+kubectl create secret generic postgres-secret -n exercises --from-literal="password=$password"
+Remove-Variable password
+
+kubectl apply -f ping_pong/gke/postgres.yaml
+kubectl rollout status statefulset/postgres-ss -n exercises
+
+kubectl apply -f ping_pong/gke/deployment.yaml
+kubectl apply -f ping_pong/gke/service.yaml
+kubectl rollout status deployment/ping-pong -n exercises
+```
+
+Create the database secret only if it does not already exist.
+
+The GKE node service account requires read access to
+the Artifact Registry repository.
+
+### Test
+
+```powershell
+kubectl get pods,svc,pvc -n exercises
+$IP = kubectl get svc ping-pong-svc -n exercises -o jsonpath='{.status.loadBalancer.ingress[0].ip}'
+curl.exe "http://$IP/pingpong"
+curl.exe "http://$IP/pingpong"
+curl.exe "http://$IP/count"
+```
+
+The Ping-pong counter increases with each request.
+The counter is stored in PostgreSQL.
