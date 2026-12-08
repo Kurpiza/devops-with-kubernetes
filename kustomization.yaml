@@ -4,7 +4,6 @@ kind: Kustomization
 namespace: project
 
 resources:
-  - namespaces/project.yaml
   - todo_app/gke/configmap.yaml
   - todo_app/gke/pvc.yaml
   - todo_backend/gke/postgres.yaml
